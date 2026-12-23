@@ -23,16 +23,19 @@ jobs:
           target_repo_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Checkout code
+        if: steps.sync.outputs.has_new_commits == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
       - name: Install ARM64 cross-compiler
+        if: steps.sync.outputs.has_new_commits == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu cmake ninja-build
 
       - name: Configure and Build
+        if: steps.sync.outputs.has_new_commits == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           cmake -B build -G Ninja \
             -DCMAKE_SYSTEM_NAME=Linux \
@@ -43,6 +46,7 @@ jobs:
           cmake --build build
 
       - name: Upload Core Artifact
+        if: steps.sync.outputs.has_new_commits == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: zcdi_libretro_aarch64
