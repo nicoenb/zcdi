@@ -13,6 +13,11 @@ jobs:
   sync-and-build:
     runs-on: ubuntu-latest
     steps:
+      - name: Initial checkout for sync
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Sync fork with upstream
         id: sync
         uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.1
@@ -22,7 +27,7 @@ jobs:
           target_sync_branch: main
           target_repo_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Checkout code
+      - name: Checkout updated code and submodules
         if: steps.sync.outputs.has_new_commits == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v4
         with:
